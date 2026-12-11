@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+test-results/
+playwright-report/
+*.log
+.playwright-cli/
+output/
+*.tsbuildinfo
+.netlify/
+.env.*
+!.env.example

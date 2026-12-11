@@ -1,0 +1,47 @@
+async (page) => {
+  const check=(condition,message)=>{if(!condition)throw Error(message);};
+  await page.getByRole('textbox',{name:'Nazwa kolekcji *',exact:true}).fill('Warsztat testowy');
+  await page.getByRole('button',{name:'Utwórz kolekcję',exact:true}).click();
+  await page.getByRole('button',{name:'10x lepsze odpowiedzi',exact:true}).click();
+  await page.getByText('Dodaj do kolekcji',{exact:true}).click();
+  await page.getByRole('checkbox',{name:'Warsztat testowy',exact:true}).check();
+  await page.getByRole('button',{name:'Do ulubionych',exact:true}).click();
+  await page.getByRole('button',{name:'Ulepsz z AI',exact:true}).click();
+  await page.getByRole('button',{name:'Zmień AI',exact:true}).click();
+  await page.getByRole('combobox',{name:'Sposób korzystania',exact:true}).selectOption('api');
+  await page.getByRole('combobox',{name:'Dostawca AI',exact:true}).selectOption('gemini');
+  await page.getByRole('textbox',{name:/Klucz API/}).fill('test-key-not-real');
+  await page.getByRole('button',{name:'Zapisz ustawienia',exact:true}).click();
+  await page.route('**/api/improve',route=>{
+    const body=route.request().postDataJSON();
+    check(body.settings.provider==='gemini','Provider not sent');
+    check(body.instruction.length>0&&body.prompt.length>0,'Missing AI input');
+    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'Testowa propozycja AI — uporządkuj założenia i podaj kroki.'})});
+  });
+  await page.getByRole('button',{name:'Ulepsz prompt',exact:true}).click();
+  await page.getByRole('textbox',{name:'Propozycja AI',exact:true}).waitFor();
+  check((await page.getByRole('textbox',{name:'Propozycja AI',exact:true}).inputValue()).includes('Testowa propozycja'),'AI result not rendered');
+  await page.getByRole('button',{name:'Zastosuj zmiany',exact:true}).click();
+  await page.getByText('Historia zmian (1)',{exact:true}).click();
+  await page.getByRole('button',{name:'Przywróć wersję',exact:true}).click();
+  check((await page.locator('dialog .prompt-body').textContent()).includes('Potraktuj to pytanie'),'Restore failed');
+  await page.getByRole('button',{name:'Zamknij okno',exact:true}).click();
+  await page.reload();
+  check(await page.getByRole('button',{name:'Ulubione 1',exact:true}).count()===1,'Favorites did not persist');
+  await page.getByRole('textbox',{name:'Szukaj promptów',exact:true}).fill('10x lepsze');
+  check(await page.locator('.prompt-card').count()===1,'Search failed');
+  await page.getByRole('textbox',{name:'Szukaj promptów',exact:true}).fill('');
+  await page.getByRole('button',{name:'Praca i biznes',exact:true}).click();
+  check(await page.locator('.prompt-card').count()>0,'Group filter empty');
+  await page.getByRole('button',{name:'Wszystkie',exact:true}).click();
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Eksportuj bibliotekę',exact:true}).click();
+  const downloaded=await pending;
+  await downloaded.saveAs('output/playwright/library-backup.json');
+  await page.locator('input[type=file]').setInputFiles('output/playwright/library-backup.json');
+  await page.getByText('Import zakończony. Połączono prompty i kolekcje bez duplikatów.',{exact:true}).waitFor();
+  check(await page.getByRole('button',{name:'Wszystkie prompty 1125',exact:true}).count()===1,'Import duplicated prompts');
+  check(!(await page.evaluate(()=>localStorage.getItem('ai-prompty-v1'))).includes('test-key-not-real'),'API key leaked into persistence');
+  await page.unroute('**/api/improve');
+  console.log('PASS collections, favorites, API proposal (mock), apply, restore, reload, search, categories, export/import, key not persisted');
+}
