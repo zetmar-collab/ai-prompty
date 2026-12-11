@@ -8,6 +8,8 @@ PWA w React + TypeScript z biblioteką 1125 unikalnych promptów zaimportowanych
 
 Docelowy hosting to Cloudflare Workers ze Static Assets. `wrangler.jsonc` definiuje pliki z `dist`, Worker `cloudflare/worker.mjs`, ścieżki API oraz domeny `zetmar.com.pl` i `www.zetmar.com.pl`. DNS i certyfikaty HTTPS są zarządzane przez Cloudflare. GitHub Actions sprawdza testy, build i próbne pakowanie Workera.
 
+Cloudflare Workers Builds jest połączone z repozytorium `zetmar-collab/ai-prompty`, gałęzią `main`. Każdy push uruchamia `npm test`, a następnie `npx wrangler deploy`, który sam buduje wersję Cloudflare według `wrangler.jsonc`. Wdrożenia pozostałych gałęzi są wyłączone.
+
 Tryb abonamentu działa przez okno dostawcy. Automatyczna edycja API korzysta z Workera i klucza wpisanego przez użytkownika; limit oczekiwania na odpowiedź wynosi 25 sekund. Aplikacja nie używa wspólnego, opłacanego przez właściciela klucza. Ollama jest dostępne w wersji lokalnej, ponieważ serwer w chmurze nie ma dostępu do komputera odwiedzającego. Nie dodawaj kluczy API do repozytorium ani zmiennych `VITE_*`.
 
 Po zalogowaniu do właściwego konta Cloudflare:
