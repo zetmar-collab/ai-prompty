@@ -1,10 +1,12 @@
 # AI Prompty
 
+[Otwórz aplikację](https://ai-prompty-zetmar.netlify.app) · [Repozytorium GitHub](https://github.com/zetmar-collab/ai-prompty)
+
 PWA w React + TypeScript z biblioteką 1125 unikalnych promptów zaimportowanych z czterech lokalnych arkuszy Excel. Źródłowe arkusze pozostają niezmienione.
 
 ## Wdrożenie na Netlify
 
-Projekt zawiera `netlify.toml`: komenda budowania `npm run build`, katalog publikacji `dist`, funkcja API w `netlify/functions/api.mjs`. Można połączyć repozytorium z Netlify, aby każde wypchnięcie do `main` uruchamiało nowe wdrożenie. GitHub Actions niezależnie sprawdza testy i build.
+Projekt zawiera `netlify.toml`: komenda budowania `npm run build`, katalog publikacji `dist`, funkcja API w `netlify/functions/api.mjs`. Repozytorium jest połączone z Netlify: wypchnięcie do `main` uruchamia nowe wdrożenie. GitHub Actions niezależnie sprawdza testy i build.
 
 Tryb abonamentu działa przez okno dostawcy. Automatyczna edycja API korzysta z Netlify Function i klucza wpisanego przez użytkownika; limit oczekiwania na odpowiedź wynosi 25 sekund. Aplikacja nie używa wspólnego, opłacanego przez właściciela klucza. Ollama jest dostępne w wersji lokalnej, ponieważ serwer Netlify nie ma dostępu do komputera odwiedzającego. Nie dodawaj kluczy API do repozytorium ani zmiennych `VITE_*`.
 
