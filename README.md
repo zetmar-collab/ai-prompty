@@ -1,14 +1,26 @@
 # AI Prompty
 
-[Otwórz aplikację](https://ai-prompty-zetmar.netlify.app) · [Repozytorium GitHub](https://github.com/zetmar-collab/ai-prompty)
+[Otwórz aplikację](https://zetmar.com.pl) · [Repozytorium GitHub](https://github.com/zetmar-collab/ai-prompty)
 
 PWA w React + TypeScript z biblioteką 1125 unikalnych promptów zaimportowanych z czterech lokalnych arkuszy Excel. Źródłowe arkusze pozostają niezmienione.
 
-## Wdrożenie na Netlify
+## Wdrożenie na Cloudflare
 
-Projekt zawiera `netlify.toml`: komenda budowania `npm run build`, katalog publikacji `dist`, funkcja API w `netlify/functions/api.mjs`. Repozytorium jest połączone z Netlify: wypchnięcie do `main` uruchamia nowe wdrożenie. GitHub Actions niezależnie sprawdza testy i build.
+Docelowy hosting to Cloudflare Workers ze Static Assets. `wrangler.jsonc` definiuje pliki z `dist`, Worker `cloudflare/worker.mjs`, ścieżki API oraz domeny `zetmar.com.pl` i `www.zetmar.com.pl`. DNS i certyfikaty HTTPS są zarządzane przez Cloudflare. GitHub Actions sprawdza testy, build i próbne pakowanie Workera.
 
-Tryb abonamentu działa przez okno dostawcy. Automatyczna edycja API korzysta z Netlify Function i klucza wpisanego przez użytkownika; limit oczekiwania na odpowiedź wynosi 25 sekund. Aplikacja nie używa wspólnego, opłacanego przez właściciela klucza. Ollama jest dostępne w wersji lokalnej, ponieważ serwer Netlify nie ma dostępu do komputera odwiedzającego. Nie dodawaj kluczy API do repozytorium ani zmiennych `VITE_*`.
+Tryb abonamentu działa przez okno dostawcy. Automatyczna edycja API korzysta z Workera i klucza wpisanego przez użytkownika; limit oczekiwania na odpowiedź wynosi 25 sekund. Aplikacja nie używa wspólnego, opłacanego przez właściciela klucza. Ollama jest dostępne w wersji lokalnej, ponieważ serwer w chmurze nie ma dostępu do komputera odwiedzającego. Nie dodawaj kluczy API do repozytorium ani zmiennych `VITE_*`.
+
+Po zalogowaniu do właściwego konta Cloudflare:
+
+```powershell
+npm ci
+npm run build:cloudflare
+npm run dev:cloudflare
+# publikacja (Wrangler sam uruchamia build)
+npm run deploy:cloudflare
+```
+
+`netlify.toml` i adapter Netlify pozostają w repozytorium jako możliwość uruchomienia poprzedniej wersji hostingu. Nie są używane przez Cloudflare. Wszystkie dane użytkownika są lokalne dla domeny: aby przenieść własne prompty z adresu Netlify, wyeksportuj tam bibliotekę JSON i zaimportuj ją na nowym adresie.
 
 ## Uruchomienie
 
@@ -39,7 +51,7 @@ Dane użytkownika są przechowywane w localStorage bieżącej przeglądarki. Reg
 
 W trybie API klucz pozostaje tylko w pamięci otwartej strony. Po odświeżeniu trzeba podać go ponownie. Żądania automatycznej edycji przechodzą przez lokalny serwer Node i trafiają do wybranego dostawcy. Nie są logowane ani zapisywane przez aplikację. API ma osobne zasady dostępu i rozliczenia. Ollama musi działać lokalnie z pobranym modelem. Połączenia z chmurą wymagają internetu, a edycja przez API wymaga działającego serwera Node. Tryb „Mój abonament” korzysta ze zwykłego okna wybranego czatu; aplikacja nie przechowuje hasła ani sesji dostawcy.
 
-Lokalny serwer domyślnie nasłuchuje na 127.0.0.1. Wersja Netlify używa HTTPS i funkcji serwerowej zamiast lokalnego Expressa. Każdy odwiedzający przechowuje swoje dane w przeglądarce i podaje własny klucz API, jeśli wybiera ten tryb. Aplikacja nie zawiera wspólnej bazy kont ani synchronizacji danych między urządzeniami.
+Lokalny serwer domyślnie nasłuchuje na 127.0.0.1. Wersja Cloudflare używa HTTPS i Workera zamiast lokalnego Expressa. Każdy odwiedzający przechowuje swoje dane w przeglądarce i podaje własny klucz API, jeśli wybiera ten tryb. Aplikacja nie zawiera wspólnej bazy kont ani synchronizacji danych między urządzeniami.
 
 ## Import źródeł i weryfikacja
 

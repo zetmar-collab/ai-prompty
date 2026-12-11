@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build:cloudflare
+      - run: npx wrangler deploy --dry-run --outdir output/cloudflare-ci
         env:
-          VITE_CLOUD_HOST: netlify
+          WRANGLER_SEND_METRICS: 'false'

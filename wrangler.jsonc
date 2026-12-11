@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ai-prompty",
+  "main": "cloudflare/worker.mjs",
+  "account_id": "178f4e9ed00913841c754aeedc1bee67",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "routes": [
+    { "pattern": "zetmar.com.pl", "custom_domain": true },
+    { "pattern": "www.zetmar.com.pl", "custom_domain": true },
+  ],
+  "build": {
+    "command": "npm run build:cloudflare",
+  },
+}

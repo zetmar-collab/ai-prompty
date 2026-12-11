@@ -32,7 +32,7 @@ export async function improve(
         status: 400,
         body: {
           error:
-            "Ollama jest dostępne w lokalnej wersji aplikacji. Serwer Netlify nie ma dostępu do Twojego komputera.",
+            "Ollama jest dostępne w lokalnej wersji aplikacji. Serwer w chmurze nie ma dostępu do Twojego komputera.",
         },
       };
     if (

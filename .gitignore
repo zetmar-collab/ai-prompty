@@ -8,5 +8,7 @@ playwright-report/
 output/
 *.tsbuildinfo
 .netlify/
+.wrangler/
+.dev.vars*
 .env.*
 !.env.example

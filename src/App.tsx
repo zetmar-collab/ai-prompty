@@ -39,7 +39,9 @@ import seed from "./data/prompts.json";
 import type { Prompt, Collection, Settings, Store } from "./types";
 
 const KEY = "ai-prompty-v1";
-const CLOUD_HOST = import.meta.env.VITE_CLOUD_HOST === "netlify";
+const CLOUD_HOST = ["netlify", "cloudflare"].includes(
+  import.meta.env.VITE_CLOUD_HOST || "",
+);
 const initial: Store = {
   custom: [],
   favorites: [],
